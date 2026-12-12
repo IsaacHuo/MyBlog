@@ -19,7 +19,7 @@
       :title="errorMessage"
       :role="showLabel ? 'status' : undefined"
     >
-      <span aria-hidden="true">N/A</span>
+      <span aria-hidden="true">{{ zh ? '暂无' : 'N/A' }}</span>
       <span class="visually-hidden">{{ errorMessage }}</span>
     </span>
     <template v-else>
@@ -178,6 +178,7 @@ async function requestLegacyValue(id: string): Promise<number> {
 </script>
 
 <script setup lang="ts">
+import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{
@@ -201,27 +202,36 @@ let lastAttentionRefresh = 0
 let hasEnteredViewport = false
 let intersectionObserver: IntersectionObserver | null = null
 
-const messages = {
+const { lang } = useData()
+const zh = computed(() => lang.value.startsWith('zh'))
+const messages = computed(() => zh.value ? {
+  label: '总浏览量：',
+  loading: '正在加载浏览量',
+  missingId: '缺少浏览计数器 ID',
+  timeout: '浏览量请求超时',
+  request: '浏览量加载失败'
+} : {
   label: 'Total views: ',
   loading: 'Loading view count',
   missingId: 'View counter ID is missing',
   timeout: 'View count request timed out',
   request: 'View count failed to load'
-}
+})
 
 const formattedCount = computed(() => {
   if (count.value === null) return '--'
-  return new Intl.NumberFormat('en-US').format(count.value)
+  return new Intl.NumberFormat(lang.value).format(count.value)
 })
 
 const errorMessage = computed(() => {
-  if (error.value === 'missing-id') return messages.missingId
-  if (error.value === 'timeout') return messages.timeout
-  return messages.request
+  if (error.value === 'missing-id') return messages.value.missingId
+  if (error.value === 'timeout') return messages.value.timeout
+  return messages.value.request
 })
 
+const primaryId = computed(() => props.id?.replace(/^zh\//, 'en/').replace(/\.md$/, ''))
 const counterIdentity = computed(() => JSON.stringify([
-  props.id,
+  primaryId.value,
   Boolean(props.readonly),
   props.legacyIds ?? []
 ]))
@@ -257,17 +267,18 @@ async function fetchCount() {
 
   try {
     // Only the English ID is incremented. Earlier pages used both locales and .md suffixes.
+    const mainId = primaryId.value
     const aliases = new Set(props.legacyIds ?? [])
-    if (/^en\/(blog|projects)\//.test(props.id)) {
-      const zhId = props.id.replace(/^en\//, 'zh/')
+    if (/^en\/(blog|projects)\//.test(mainId)) {
+      const zhId = mainId.replace(/^en\//, 'zh/')
       aliases.add(zhId)
       aliases.add(zhId + '.md')
-      aliases.add(props.id + '.md')
+      aliases.add(mainId + '.md')
     }
     const legacyIds = Array.from(aliases)
-      .filter((id) => Boolean(id) && id !== props.id)
+      .filter((id) => Boolean(id) && id !== mainId)
     const values = await withAbortSignal(Promise.all([
-      requestCounterValue(props.id, Boolean(props.readonly)),
+      requestCounterValue(mainId, Boolean(props.readonly)),
       ...legacyIds.map(requestLegacyValue)
     ]), controller.signal)
 
@@ -278,7 +289,7 @@ async function fetchCount() {
     }
     count.value = total
 
-    if (!props.readonly && props.id !== 'total-views') {
+    if (!props.readonly && mainId !== 'total-views') {
       void requestCounterValue('total-views', false).catch(() => undefined)
     }
   } catch (caught: unknown) {

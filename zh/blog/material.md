@@ -1,5 +1,5 @@
 ---
-title: What I've read
+title: 我读过的资料
 date: 2026-02-19
 category: 技术
 tags:
@@ -9,6 +9,8 @@ tags:
   - LLM
 ---
 
+# 我读过的资料
+
 [LLM Inference Handbook](https://handbook.modular.com/)
 
-读到这本handbook之前，对“训练”和“推理”两者的区分不甚了解，终于分清了，也学习到了很多关于搭建推理服务器的原理。
+以前我总是分不清模型训练和推理有什么区别。读完这本手册，我终于弄明白了，也学到了不少搭建推理服务器的知识。

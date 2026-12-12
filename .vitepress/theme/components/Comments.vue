@@ -51,22 +51,28 @@ import { useData } from 'vitepress'
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error'
 
-const { isDark, page } = useData()
+const { isDark, page, lang } = useData()
 const container = ref<HTMLElement | null>(null)
 const giscusHost = ref<HTMLElement | null>(null)
 const status = ref<LoadStatus>('idle')
 
 const giscusTheme = computed(() => isDark.value ? 'dark' : 'light')
-const messages = {
+const zh = computed(() => lang.value.startsWith('zh'))
+const messages = computed(() => zh.value ? {
+  title: '评论',
+  loading: '正在加载评论…',
+  error: '评论加载失败，请稍后重试。',
+  retry: '重试',
+  noscript: '请启用 JavaScript 以加载评论。'
+} : {
   title: 'Comments',
   loading: 'Loading comments...',
   error: 'Comments failed to load. Please try again later.',
   retry: 'Retry',
   noscript: 'Enable JavaScript to load comments.'
-}
+})
 
 const giscusBaseConfig: Record<string, string> = {
-  'data-lang': 'en',
   'data-repo': 'IsaacHuo/MyBlog',
   'data-repo-id': 'R_kgDOO6P-Dg',
   'data-category': 'Announcements',
@@ -136,6 +142,7 @@ function initializeGiscus(force = false) {
 
   const script = document.createElement('script')
   script.src = 'https://giscus.app/client.js'
+  script.setAttribute('data-lang', zh.value ? 'zh-CN' : 'en')
   script.async = true
   script.crossOrigin = 'anonymous'
 

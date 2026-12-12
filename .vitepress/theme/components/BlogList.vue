@@ -1,8 +1,8 @@
 <template>
   <section class="pixel-wrap pixel-index">
     <header>
-      <h1>Writing</h1>
-      <span>{{ posts.length }} {{ posts.length === 1 ? 'post' : 'posts' }}</span>
+      <h1>{{ isZh ? '文章' : 'Writing' }}</h1>
+      <span>{{ posts.length }} {{ isZh ? '篇文章' : posts.length === 1 ? 'post' : 'posts' }}</span>
     </header>
     <ul>
       <li
@@ -14,23 +14,28 @@
         <span class="index-meta"><ViewCounter
           :id="post.id"
           readonly
-        /> views</span>
+        /> {{ isZh ? '次浏览' : 'views' }}</span>
       </li>
     </ul>
   </section>
 </template>
 
 <script setup lang="ts">
-import { withBase } from 'vitepress'
+import { computed } from 'vue'
+import { useData, withBase } from 'vitepress'
 import { data as blogPosts } from '../data/blogPosts.data.js'
 
 type Post = { url: string; frontmatter: { title: string; date?: string } }
-const posts = blogPosts.map(({ url, frontmatter }: Post) => ({
-  url,
-  id: url.replace(/^\//, '').replace(/(?:\.html|\.md|\/)$/, ''),
-  title: frontmatter.title,
-  date: String(frontmatter.date || '').slice(0, 10)
-}))
+const { page } = useData()
+const isZh = computed(() => page.value.relativePath.startsWith('zh/'))
+const posts = computed(() => blogPosts
+  .filter(({ url }: Post) => url.startsWith(isZh.value ? '/zh/' : '/en/'))
+  .map(({ url, frontmatter }: Post) => ({
+    url,
+    id: url.replace(/^\/(?:zh|en)\//, 'en/').replace(/(?:\.html|\.md|\/)$/, ''),
+    title: frontmatter.title,
+    date: String(frontmatter.date || '').slice(0, 10)
+  })))
 </script>
 
 <style>

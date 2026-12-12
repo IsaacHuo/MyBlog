@@ -1,8 +1,8 @@
 <template>
   <section class="pixel-wrap pixel-index">
     <header>
-      <h1>Fragments</h1>
-      <span>{{ fragments.length }} {{ fragments.length === 1 ? 'note' : 'notes' }}</span>
+      <h1>{{ isZh ? '片段' : 'Fragments' }}</h1>
+      <span>{{ fragments.length }} {{ isZh ? '条片段' : fragments.length === 1 ? 'note' : 'notes' }}</span>
     </header>
     <ul>
       <li
@@ -33,6 +33,7 @@
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 
-const { frontmatter } = useData()
+const { page, frontmatter } = useData()
+const isZh = computed(() => page.value.relativePath.startsWith('zh/'))
 const fragments = computed(() => frontmatter.value.fragments || [])
 </script>

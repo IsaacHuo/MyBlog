@@ -1,6 +1,6 @@
 import { createContentLoader } from 'vitepress'
 
-const loader = createContentLoader('en/blog/*.md', {
+const loader = createContentLoader(['en/blog/*.md', 'zh/blog/*.md'], {
   transform(rawData) {
     return rawData
       .filter(({ url, frontmatter }) => {
