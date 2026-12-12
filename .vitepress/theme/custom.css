@@ -49,7 +49,7 @@ body { font-family: var(--mono); font-synthesis: none; }
 .VPContent { background:radial-gradient(color-mix(in srgb,var(--wood) 10%,transparent) 1px,transparent 1px) 0 0/10px 10px; }
 .VPDoc .vp-doc { font-size: 18px; }
 .VPDoc .vp-doc p { font-size: inherit; }
-.VPNavBarTitle a.title .logo { height:32px; width:32px; image-rendering:pixelated; border:2px solid var(--wood); }
+.VPNavBarTitle a.title .logo { height:32px; width:32px; image-rendering:auto; }
 .VPNavBarTitle a.title { font-size:20px; }
 .VPNavBar .VPNavBarMenuLink { font-size:17px !important; }
 .VPNavBar .VPSwitch { background:var(--trim); }

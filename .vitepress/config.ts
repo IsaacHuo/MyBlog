@@ -11,7 +11,7 @@ export default defineConfig({
       lang: 'zh-CN',
       themeConfig: {
         siteTitle: false,
-        logo: { src: '/pixels/icon.png', alt: '首页' },
+        logo: { src: '/pixels/weifang-icon.png', alt: '首页' },
         logoLink: '/zh/?v=2',
         nav: [
           { text: '项目', link: '/zh/projects/?v=2', activeMatch: '^/zh/projects/' },
@@ -35,7 +35,7 @@ export default defineConfig({
       description: 'Projects, writing and fragments by Huo Weifang.',
       themeConfig: {
         siteTitle: false,
-        logo: { src: '/pixels/icon.png', alt: 'Home' },
+        logo: { src: '/pixels/weifang-icon.png', alt: 'Home' },
         logoLink: '/en/',
         nav: [
           { text: 'Projects', link: '/en/projects/' },
@@ -49,7 +49,7 @@ export default defineConfig({
   cleanUrls: true,
   srcExclude: ['archive/**', '**/polymarket-predictor.md', 'IDEA.md', 'README.md'],
   head: [
-    ['link', { rel: 'icon', href: '/pixels/icon.png' }],
+    ['link', { rel: 'icon', href: '/pixels/weifang-icon.png' }],
     ['meta', { name: 'author', content: 'Huo Weifang' }],
     ['meta', { property: 'og:type', content: 'website' }]
   ],

@@ -24,7 +24,7 @@ const loader = createContentLoader('en/projects/*.md', {
       const page = pages.find(p => p.url.replace(/\.html$/, '') === '/en/projects/' + slug)
       if (!page || page.frontmatter.draft || page.frontmatter.hidden) return []
       const [start, zhDescription] = details[slug]
-      return [{ slug, title, zhTitle: title, description, zhDescription, start, url: page.url, date: page.frontmatter.date, image: '/pixels/' + slug + '.png' }]
+      return [{ slug, title, zhTitle: title, description, zhDescription, start, url: page.url, date: page.frontmatter.date, image: '/pixels/' + slug + '.png?v=color' }]
     })
   }
 })

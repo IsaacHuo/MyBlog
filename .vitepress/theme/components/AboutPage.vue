@@ -35,7 +35,7 @@ function swipe(event: TouchEvent) {
     <BeijingSky />
     <header class="welcome">
       <img
-        src="/pixels/huo.png"
+        src="/pixels/weifang.webp"
         width="120"
         height="120"
         :alt="zh ? '霍玮放的像素头像' : 'Pixel portrait of Huo Weifang'"
@@ -176,7 +176,7 @@ a:hover { text-decoration:underline;text-underline-offset:4px; }
   button[aria-pressed=true]::before { display:none; }
 }
 h1,h3 { color:var(--leaf);font-weight:normal; }
-.welcome img { background:#fff5ce; border:3px solid #743e26;box-shadow:inset 0 0 0 4px #f3bf69,3px 3px #bd7942; }
+.welcome img { image-rendering:auto;box-shadow:2px 3px #8f502c; }
 .console { background:var(--panel);border:3px solid var(--wood);padding:0;box-shadow:0 4px var(--wood),inset 0 0 0 4px #dfa357; }
 .strip { background:#f7bb60;color:#502919;border-bottom:3px solid var(--wood);padding:10px 16px;font-size:18px; }
 .strip i { color:#c68039; }
