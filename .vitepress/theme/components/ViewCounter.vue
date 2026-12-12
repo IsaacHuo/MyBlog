@@ -185,7 +185,6 @@ const props = defineProps<{
   legacyIds?: string[]
   showLabel?: boolean
   readonly?: boolean
-  isZh?: boolean
   refreshOnFocus?: boolean
 }>()
 
@@ -202,31 +201,23 @@ let lastAttentionRefresh = 0
 let hasEnteredViewport = false
 let intersectionObserver: IntersectionObserver | null = null
 
-const messages = computed(() => props.isZh
-  ? {
-      label: '总阅读量: ',
-      loading: '阅读量加载中',
-      missingId: '缺少阅读量统计 ID',
-      timeout: '阅读量加载超时',
-      request: '阅读量加载失败'
-    }
-  : {
-      label: 'Total Views: ',
-      loading: 'Loading view count',
-      missingId: 'View counter ID is missing',
-      timeout: 'View count request timed out',
-      request: 'View count failed to load'
-    })
+const messages = {
+  label: 'Total views: ',
+  loading: 'Loading view count',
+  missingId: 'View counter ID is missing',
+  timeout: 'View count request timed out',
+  request: 'View count failed to load'
+}
 
 const formattedCount = computed(() => {
   if (count.value === null) return '--'
-  return new Intl.NumberFormat(props.isZh ? 'zh-Hant' : 'en-US').format(count.value)
+  return new Intl.NumberFormat('en-US').format(count.value)
 })
 
 const errorMessage = computed(() => {
-  if (error.value === 'missing-id') return messages.value.missingId
-  if (error.value === 'timeout') return messages.value.timeout
-  return messages.value.request
+  if (error.value === 'missing-id') return messages.missingId
+  if (error.value === 'timeout') return messages.timeout
+  return messages.request
 })
 
 const counterIdentity = computed(() => JSON.stringify([
@@ -265,7 +256,15 @@ async function fetchCount() {
   error.value = null
 
   try {
-    const legacyIds = Array.from(new Set(props.legacyIds ?? []))
+    // Only the English ID is incremented. Earlier pages used both locales and .md suffixes.
+    const aliases = new Set(props.legacyIds ?? [])
+    if (/^en\/(blog|projects)\//.test(props.id)) {
+      const zhId = props.id.replace(/^en\//, 'zh/')
+      aliases.add(zhId)
+      aliases.add(zhId + '.md')
+      aliases.add(props.id + '.md')
+    }
+    const legacyIds = Array.from(aliases)
       .filter((id) => Boolean(id) && id !== props.id)
     const values = await withAbortSignal(Promise.all([
       requestCounterValue(props.id, Boolean(props.readonly)),
@@ -375,7 +374,7 @@ onBeforeUnmount(() => {
 }
 
 .count-error {
-    color: #ef4444;
+    color: var(--ink);
     font-size: 0.8em;
     cursor: help;
 }

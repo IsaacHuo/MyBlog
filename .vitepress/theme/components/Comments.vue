@@ -51,34 +51,22 @@ import { useData } from 'vitepress'
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error'
 
-const { isDark, lang, page } = useData()
+const { isDark, page } = useData()
 const container = ref<HTMLElement | null>(null)
 const giscusHost = ref<HTMLElement | null>(null)
 const status = ref<LoadStatus>('idle')
 
-const isChinese = computed(() => {
-  return /^zh(?:-|$)/i.test(lang.value) || page.value.relativePath.startsWith('zh/')
-})
-
-const giscusLang = computed(() => isChinese.value ? 'zh-TW' : 'en')
 const giscusTheme = computed(() => isDark.value ? 'dark' : 'light')
-const messages = computed(() => isChinese.value
-  ? {
-      title: '评论',
-      loading: '评论加载中...',
-      error: '评论加载失败，请稍后重试。',
-      retry: '重试',
-      noscript: '请启用 JavaScript 以加载评论。'
-    }
-  : {
-      title: 'Comments',
-      loading: 'Loading comments...',
-      error: 'Comments failed to load. Please try again later.',
-      retry: 'Retry',
-      noscript: 'Enable JavaScript to load comments.'
-    })
+const messages = {
+  title: 'Comments',
+  loading: 'Loading comments...',
+  error: 'Comments failed to load. Please try again later.',
+  retry: 'Retry',
+  noscript: 'Enable JavaScript to load comments.'
+}
 
 const giscusBaseConfig: Record<string, string> = {
+  'data-lang': 'en',
   'data-repo': 'IsaacHuo/MyBlog',
   'data-repo-id': 'R_kgDOO6P-Dg',
   'data-category': 'Announcements',
@@ -136,7 +124,7 @@ function connectGiscusFrame() {
 function initializeGiscus(force = false) {
   if (!isMounted || !hasEnteredViewport || !giscusHost.value) return
 
-  const configKey = `${page.value.relativePath}|${giscusLang.value}`
+  const configKey = page.value.relativePath
   if (!force && configKey === activeConfigKey && giscusHost.value.childNodes.length > 0) return
 
   activeConfigKey = configKey
@@ -154,7 +142,6 @@ function initializeGiscus(force = false) {
   Object.entries(giscusBaseConfig).forEach(([key, value]) => {
     script.setAttribute(key, value)
   })
-  script.setAttribute('data-lang', giscusLang.value)
   script.setAttribute('data-theme', giscusTheme.value)
 
   script.addEventListener('load', connectGiscusFrame, { once: true })
@@ -173,7 +160,7 @@ function initializeGiscus(force = false) {
 }
 
 watch(
-  [() => page.value.relativePath, giscusLang],
+  () => page.value.relativePath,
   () => initializeGiscus(),
   { flush: 'post' }
 )
@@ -212,8 +199,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .comments-wrapper {
-  margin-top: var(--space-3xl);
-  padding-top: var(--space-xl);
+  margin-top: 3rem;
+  padding-top: 2rem;
   border-top: 1px solid var(--vp-c-border);
   max-width: 100%;
 }
@@ -240,7 +227,7 @@ onBeforeUnmount(() => {
 .comments-error {
   display: flex;
   align-items: baseline;
-  gap: var(--space-sm);
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 

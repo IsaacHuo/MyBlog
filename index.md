@@ -1,17 +1,13 @@
 ---
-layout: home
+layout: page
 ---
 
 <script setup>
 import { onMounted } from 'vue'
 
 onMounted(() => {
-  if (typeof window !== 'undefined') {
-    window.location.replace('/zh/')
-  }
+  window.location.replace('/en/' + window.location.search + window.location.hash)
 })
 </script>
 
-# 正在跳转...
-
-默认首页已切换为中文。如果没有自动跳转，请点击[中文首页](/zh/)。
+<div class="pixel-wrap"><a href="/en/">Continue to Huo Weifang</a></div>

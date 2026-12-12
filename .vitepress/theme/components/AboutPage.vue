@@ -1,614 +1,197 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { data as projects } from '../data/projects.data.js'
+import { data as posts } from '../data/blogPosts.data.js'
+import BeijingSky from './BeijingSky.vue'
+
+const current = ref(0)
+const project = computed(() => projects[current.value])
+const pad = (n: number) => String(n).padStart(2, '0')
+const timeline = [
+  ...projects,
+  ...posts.filter(p => p.url.startsWith('/en/')).map(p => ({ ...p.frontmatter, url: p.url }))
+].filter(p => Number.isFinite(Date.parse(p.date))).sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+const dateText = (date: string) => new Date(date).toISOString().slice(0, 10)
+function select(index: number) {
+  current.value = (index + projects.length) % projects.length
+  try { sessionStorage.setItem('project-index', project.value.slug) } catch { /* Storage is optional. */ }
+}
+onMounted(() => {
+  try {
+    const saved = sessionStorage.getItem('project-index')
+    current.value = Math.max(0, projects.findIndex(p => p.slug === saved))
+  } catch { /* Start with MyLeafy in private mode. */ }
+})
+let touch: Touch | undefined
+function swipe(event: TouchEvent) {
+  if (!touch) return
+  const dx = event.changedTouches[0].clientX - touch.clientX
+  const dy = event.changedTouches[0].clientY - touch.clientY
+  if (Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.5)) select(current.value + (dx < 0 ? 1 : -1))
+  touch = undefined
+}
+</script>
+
 <template>
-  <div class="home">
-    <!-- Hero: oversized name, vertical note, seal stamp (zhibi.fun hero) -->
-    <section class="hero">
-      <div class="hero-meta zb-meta">
-        <span>{{ isZh ? '霍玮放 / 个人博客' : 'HUO WEIFANG / PERSONAL BLOG' }}</span>
-        <span>POSTS · PROJECTS · FRAGMENTS</span>
+  <div class="pixel-wrap home-index">
+    <BeijingSky />
+    <header class="welcome">
+      <img
+        src="/pixels/huo.png"
+        width="120"
+        height="120"
+        alt="Pixel portrait of Huo Weifang"
+      >
+      <div>
+        <h1>Hi, I’m <span>Huo Weifang.</span></h1>
+        <p>Sometimes I get curious enough about an idea to build it. Here are a few that made it off the page.</p>
       </div>
-
-      <div class="hero-art">
-        <p class="vertical-note">
-          {{ isZh ? '写代码，做产品，观察技术。' : 'Code, products, technology.' }}
-        </p>
-
-        <h1
-          class="hero-title"
-          :class="{ 'hero-title-en': !isZh }"
-        >
-          <template v-if="isZh">
-            <span>霍</span><span>玮</span><span>放</span>
-          </template>
-          <template v-else>
-            <span>Huo</span><span>Weifang</span>
-          </template>
-        </h1>
-
-        <div class="hero-side">
-          <span>{{ isZh ? '希望能借由 AI，抵达更远的创造。' : 'Exploring what AI makes possible.' }}</span>
-          <span>{{ isZh ? '这里存放了一些正在做的项目。' : 'Here are some projects I am working on.' }}</span>
-        </div>
-
-        <span
-          class="art-stamp zb-stamp"
-          aria-hidden="true"
-        >{{ isZh ? '进行中' : 'Building' }}</span>
-      </div>
-
-      <div class="hero-bottom zb-meta">
-        <a
-          class="scroll-link"
-          href="#projects"
-        >{{ isZh ? '向下探索' : 'Scroll to explore' }}<b aria-hidden="true">↓</b></a>
-        <span>{{ isZh ? '用代码和 AI，把想法做成能用的东西。' : 'Turning ideas into useful things with code and AI.' }}</span>
-      </div>
-    </section>
-
-    <!-- Projects as a flip-book (zhibi.fun book section) -->
+    </header>
     <section
+      v-if="project"
       id="projects"
-      class="section book-section"
+      class="console"
+      tabindex="0"
+      aria-label="Project index. Use left and right arrows to browse."
+      @keydown.left.prevent="select(current - 1)"
+      @keydown.right.prevent="select(current + 1)"
     >
-      <div class="zb-label">
-        <span>01 / {{ isZh ? '项目' : 'Projects' }}</span>
-        <a :href="withBase(isZh ? '/zh/projects/' : '/en/projects/')">{{ isZh ? '全部项目' : 'View all' }} →</a>
+      <div class="strip">
+        <h2>Project index</h2><i /><span>{{ pad(current + 1) }} / {{ pad(projects.length) }}</span>
       </div>
-      <ProjectBook :is-zh="isZh" />
-    </section>
-
-    <!-- Latest posts as tilted paper cards (zhibi.fun card table) -->
-    <section
-      v-if="recentPosts.length"
-      id="recent"
-      class="section"
-    >
-      <div class="zb-label">
-        <span>02 / {{ isZh ? '最近的文章' : 'Recent posts' }}</span>
-        <a :href="withBase(isZh ? '/zh/blog/' : '/en/blog/')">{{ isZh ? '全部文章' : 'All posts' }} →</a>
-      </div>
-      <div class="section-heading">
-        <h2>{{ isZh ? '最近在想的事。' : 'On my mind lately.' }}</h2>
-        <p>{{ isZh ? '技术笔记、产品思考与生活随想。' : 'Tech notes, product thinking and life.' }}</p>
-      </div>
-      <div class="card-table">
-        <a
-          v-for="post in recentPosts"
-          :key="post.url"
-          class="paper-card"
-          :href="withBase(post.url)"
+      <div
+        class="display"
+        @touchstart.passive="touch = $event.touches[0]"
+        @touchend.passive="swipe"
+        @touchcancel="touch = undefined"
+      >
+        <div
+          :key="project.slug"
+          class="art"
         >
-          <span class="card-top">
-            <span>{{ post.frontmatter.category || (isZh ? '文章' : 'Post') }}</span>
-            <time :datetime="String(post.frontmatter.date)">{{ formatDate(post.frontmatter.date) }}</time>
-          </span>
-          <span
-            class="card-word"
-            aria-hidden="true"
-          >{{ firstGlyph(post.frontmatter.title) }}</span>
-          <span class="card-title">{{ post.frontmatter.title }}</span>
-          <span
-            v-if="post.frontmatter.description"
-            class="card-copy"
-          >{{ post.frontmatter.description }}</span>
-          <span class="card-foot">{{ isZh ? '读下去' : 'Read on' }} →</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- Closing: big glyph + contact list (zhibi.fun closing grid) -->
-    <section class="section closing">
-      <div class="zb-label">
-        <span>{{ recentPosts.length ? '03' : '02' }} / {{ isZh ? '联系我' : 'Contact me' }}</span>
-        <span>{{ isZh ? '欢迎交流' : 'Say hello' }}</span>
-      </div>
-      <div class="closing-grid">
-        <div>
-          <p
-            class="closing-mark"
-            aria-hidden="true"
+          <img
+            :src="project.image"
+            alt=""
+            width="304"
+            height="180"
           >
-            {{ isZh ? '嗨' : 'Hi.' }}
-          </p>
-          <p class="closing-copy">
-            {{ isZh ? '有想法、有问题，或者只是想打个招呼，都欢迎联系我。' : 'Ideas, questions, or just hello — get in touch.' }}
-          </p>
         </div>
-        <dl>
-          <div>
-            <dt>{{ isZh ? '邮箱' : 'Email' }}</dt>
-            <dd>
-              <button
-                type="button"
-                class="copy-button"
-                :aria-label="isZh ? `复制邮箱 ${emailAddress}` : `Copy email ${emailAddress}`"
-                @click="copyEmail"
-              >
-                {{ emailAddress }}
-              </button>
-              <span
-                class="copy-status"
-                :class="{ visible: emailCopyState !== 'idle' }"
-                aria-live="polite"
-              >{{ emailCopyStatusText }}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>GitHub</dt>
-            <dd>
-              <a
-                :href="githubUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-              >IsaacHuo ↗</a>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ isZh ? '小红书' : 'Xiaohongshu' }}</dt>
-            <dd>
-              <a
-                :href="xiaohongshuUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-              >{{ isZh ? '霍玮放' : 'Huo Weifang' }} ↗</a>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ isZh ? '邮件' : 'Mail' }}</dt>
-            <dd>
-              <a :href="mailtoHref">{{ isZh ? '打开邮件' : 'Open mail' }} ↗</a>
-            </dd>
-          </div>
-        </dl>
+        <div
+          class="description"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <h3>{{ project.title }}</h3>
+          <p>{{ project.description }}</p>
+          <a :href="project.url">View project →</a>
+        </div>
+      </div>
+      <div class="controls">
+        <button
+          class="step"
+          aria-label="Previous project"
+          @click="select(current - 1)"
+        >
+          ◀
+        </button>
+        <div class="slots">
+          <button
+            v-for="(item, i) in projects"
+            :key="item.slug"
+            :aria-label="item.title"
+            :aria-pressed="current === i"
+            :title="item.title"
+            @click="select(i)"
+          >
+            {{ pad(i + 1) }}
+          </button>
+        </div>
+        <button
+          class="step"
+          aria-label="Next project"
+          @click="select(current + 1)"
+        >
+          ▶
+        </button>
       </div>
     </section>
+    <section class="log">
+      <div class="strip">
+        <h2>Timeline</h2><i /><a href="/en/blog/">Writing ↗</a>
+      </div>
+      <a
+        v-for="entry in timeline"
+        :key="entry.url"
+        :href="entry.url"
+        class="entry"
+      >
+        <time :datetime="dateText(entry.date)">{{ dateText(entry.date) }}</time>
+        <b>{{ entry.title }}</b><span>{{ entry.url.includes('/blog/') ? 'Note' : 'Project' }} ↗</span>
+      </a>
+    </section>
+    <footer>
+      <a href="mailto:huoweifang@foxmail.com">huoweifang@foxmail.com</a>
+      <a href="https://github.com/IsaacHuo">GitHub ↗</a>
+      <a href="https://www.xiaohongshu.com/user/profile/6767de890000000018017ac0">Xiaohongshu ↗</a>
+    </footer>
   </div>
 </template>
 
-<script setup lang="ts">
-import { useData, withBase } from 'vitepress'
-import { computed, onBeforeUnmount, ref } from 'vue'
-import { data as blogPosts } from '../data/blogPosts.data.js'
-import ProjectBook from './ProjectBook.vue'
-
-type BlogPost = { url: string; frontmatter: Record<string, any> }
-
-const { site, page } = useData()
-const isZh = computed(() => site.value.lang === 'zh-Hant' || page.value.relativePath.startsWith('zh/'))
-const emailAddress = 'huoweifang@foxmail.com'
-const xiaohongshuUrl = 'https://www.xiaohongshu.com/user/profile/6767de890000000018017ac0'
-const githubUrl = 'https://github.com/IsaacHuo'
-const emailCopyState = ref<'idle' | 'copied' | 'error'>('idle')
-let copyStatusTimer: ReturnType<typeof setTimeout> | null = null
-
-const mailtoHref = computed(() => {
-  const subject = encodeURIComponent(isZh.value ? '来自博客首页的邮件' : 'Message from blog homepage')
-  return `mailto:${emailAddress}?subject=${subject}`
-})
-
-const recentPosts = computed<BlogPost[]>(() => {
-  if (!Array.isArray(blogPosts)) return []
-  const prefix = isZh.value ? '/zh/blog/' : '/en/blog/'
-  return (blogPosts as BlogPost[]).filter(post => post.url.startsWith(prefix)).slice(0, 4)
-})
-
-const emailCopyStatusText = computed(() => {
-  if (emailCopyState.value === 'idle') return ''
-  if (emailCopyState.value === 'error') return isZh.value ? '复制失败' : 'Copy failed'
-  return isZh.value ? '已复制' : 'Copied'
-})
-
-function firstGlyph(title?: string) {
-  const text = String(title || '').trim()
-  const cjk = text.match(/[\u3400-\u9fff]/)
-  return cjk ? cjk[0] : (text[0] || '·').toUpperCase()
-}
-
-function formatDate(value?: string) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat(isZh.value ? 'zh-Hant' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(date)
-}
-
-const copyEmail = async () => {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(emailAddress)
-    } else {
-      const textarea = document.createElement('textarea')
-      textarea.value = emailAddress
-      textarea.setAttribute('readonly', '')
-      textarea.style.position = 'fixed'
-      textarea.style.opacity = '0'
-      document.body.appendChild(textarea)
-      textarea.select()
-      const copied = document.execCommand('copy')
-      document.body.removeChild(textarea)
-      if (!copied) throw new Error('Copy command failed')
-    }
-    emailCopyState.value = 'copied'
-  } catch {
-    emailCopyState.value = 'error'
-  }
-  if (copyStatusTimer) window.clearTimeout(copyStatusTimer)
-  copyStatusTimer = window.setTimeout(() => {
-    emailCopyState.value = 'idle'
-    copyStatusTimer = null
-  }, 1500)
-}
-
-onBeforeUnmount(() => {
-  if (copyStatusTimer) window.clearTimeout(copyStatusTimer)
-})
-</script>
-
 <style scoped>
-.home {
-  color: var(--ink);
-}
+.home-index { color:var(--ink);padding-block:16px 48px; }
+.welcome,.strip,.controls,.slots,footer,.entry { display:flex;align-items:center; }
+.welcome { gap:clamp(18px,4vw,46px);padding:32px 3% 38px; }
+img { image-rendering:pixelated;flex:none; }
 
-.zb-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  letter-spacing: 0.06em;
-  line-height: 1.7;
-}
-
-/* Hero */
-.hero {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - var(--vp-nav-height));
-  padding: 25px 5% 34px;
-}
-
-.hero-art {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-height: 460px;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-title {
-  margin: 0;
-  font-size: clamp(150px, 24vw, 380px);
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.06em;
-  white-space: nowrap;
-  animation: heroIn 0.9s ease-out both;
-}
-
-.hero-title span { display: inline-block; }
-.hero-title span:nth-child(2) { color: var(--marker); transform: translateY(0.08em); }
-
-.hero-title-en {
-  display: flex;
-  flex-direction: column;
-  font-size: clamp(76px, 13vw, 210px);
-  font-style: italic;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-}
-
-.hero-title-en span:nth-child(2) { margin-left: 0.9em; transform: none; }
-
-.vertical-note {
-  position: absolute;
-  left: 2%;
-  top: 24%;
-  margin: 0;
-  font-size: 1.15rem;
-  line-height: 2;
-  letter-spacing: 0.2em;
-  writing-mode: vertical-rl;
-}
-
-.hero-side {
-  position: absolute;
-  right: 2%;
-  top: 30%;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.8;
-  letter-spacing: 0.12em;
-  writing-mode: vertical-rl;
-}
-
-.hero-side span,
-.vertical-note { white-space: nowrap; }
-
-html[lang='en'] .vertical-note,
-html[lang='en'] .hero-side {
-  letter-spacing: 0.08em;
-}
-
-.art-stamp {
-  position: absolute;
-  right: 15%;
-  bottom: 12%;
-  font-size: 1.1rem;
-}
-
-.hero-bottom { align-items: flex-end; }
-
-.scroll-link {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.scroll-link b {
-  margin-left: 15px;
-  font-size: 20px;
-  font-weight: 400;
-}
-
-/* Sections */
-.section {
-  padding: 96px 8%;
-}
-
-.book-section :deep(.pb) { margin-top: 48px; }
-
-.zb-label a {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.zb-label a:hover { color: var(--marker-deep); }
-
-.section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
-  margin: 56px 0 56px;
-}
-
-.section-heading h2 {
-  margin: 0;
-  font-size: clamp(44px, 5.8vw, 82px);
-  font-weight: 400;
-  line-height: 1.25;
-}
-
-.section-heading p {
-  margin: 0 0 6px;
-  color: var(--muted);
-  font-size: 1.15rem;
-  line-height: 1.8;
-}
-
-/* Paper cards */
-.card-table {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-
-.paper-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 400px;
-  padding: 19px 18px 16px;
-  color: var(--ink-2);
-  background: var(--paper-card);
-  box-shadow: var(--card-shadow);
-  text-decoration: none;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.paper-card:nth-child(1) { transform: rotate(-1.2deg); }
-.paper-card:nth-child(2) { transform: rotate(0.7deg); margin-top: 22px; }
-.paper-card:nth-child(3) { transform: rotate(-0.6deg); margin-top: 4px; }
-.paper-card:nth-child(4) { transform: rotate(1deg); margin-top: 26px; }
-
-.paper-card:hover {
-  transform: rotate(0deg) translateY(-4px);
-  box-shadow: 0 10px 26px rgb(57 67 55 / 14%);
-}
-
-.card-top {
-  display: flex;
-  min-height: 2.4rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0 8px;
-  border: 1px solid #9e9f93;
-  font-size: 0.875rem;
-  letter-spacing: 0.04em;
-}
-
-.card-word {
-  margin: 26px 0 10px;
-  color: var(--ink);
-  font-size: 94px;
-  line-height: 1;
-}
-
-.card-title {
-  color: var(--ink);
-  font-size: 1.25rem;
-  line-height: 1.55;
-}
-
-.card-copy {
-  display: -webkit-box;
-  margin-top: 10px;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.7;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-}
-
-.card-foot {
-  margin-top: auto;
-  padding-top: 18px;
-  color: var(--faint);
-  font-size: 0.875rem;
-  text-align: center;
-}
-
-/* Projects */
-.project-grid {
-  display: grid;
-  margin-top: 40px;
-}
-
-.project-row {
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 14rem) 1fr;
-  align-items: baseline;
-  gap: 1.5rem;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--rule);
-  color: var(--ink);
-  text-decoration: none;
-  transition: padding 0.25s ease, color 0.25s ease;
-}
-
-.project-row:hover {
-  padding-left: 10px;
-  color: var(--marker-deep);
-}
-
-.project-index {
-  color: var(--faint);
-  font-size: 0.95rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.project-row strong {
-  font-size: 1.6rem;
-  font-weight: 400;
-}
-
-.project-row small {
-  color: var(--muted);
-  font-size: 1.05rem;
-}
-
-/* Closing */
-.closing-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15%;
-  margin-top: 64px;
-}
-
-.closing-mark {
-  margin: 0;
-  font-size: clamp(100px, 14vw, 200px);
-  line-height: 1;
-}
-
-.closing-copy {
-  max-width: 26rem;
-  margin: 28px 0 0;
-  font-size: 1.4rem;
-  line-height: 1.7;
-}
-
-.closing dl {
-  align-self: end;
-  margin: 0;
-}
-
-.closing dl div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 17px 0;
-  border-bottom: 1px solid var(--rule);
-  font-size: 1rem;
-}
-
-.closing dt { color: var(--muted); }
-
-.closing dd {
-  position: relative;
-  margin: 0;
-  text-align: right;
-}
-
-.closing dd a,
-.copy-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--marker);
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.closing dd a:hover,
-.copy-button:hover { color: var(--marker-deep); }
-
-.copy-status {
-  position: absolute;
-  right: 0;
-  top: -1.4rem;
-  color: var(--marker-deep);
-  font-size: 0.85rem;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.copy-status.visible { opacity: 1; }
-
-@keyframes heroIn {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 1000px) {
-  .card-table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-  .paper-card:nth-child(n) { margin-top: 0; }
-  .paper-card:nth-child(2n) { margin-top: 18px; }
-}
-
-@media (max-width: 900px) {
-  .closing-grid { grid-template-columns: 1fr; gap: 45px; }
-  .project-row { grid-template-columns: 3rem 1fr; }
-  .project-row small { grid-column: 2; }
-}
-
-@media (max-width: 700px) {
-  .hero { min-height: calc(100svh - var(--vp-nav-height)); padding: 22px 6%; }
-  .hero-meta span:last-child,
-  .hero-bottom > span:last-child { display: none; }
-  .hero-art { min-height: 370px; }
-  .hero-title { font-size: 30vw; }
-  .hero-title-en { font-size: 19vw; }
-  .vertical-note { left: 0; top: 8%; font-size: 0.95rem; }
-  .hero-side { display: none; }
-  .art-stamp { right: 10%; bottom: 10%; }
-  .section { padding: 72px 6%; }
-  .section-heading { display: block; margin: 40px 0; }
-  .section-heading h2 { font-size: 38px; }
-  .section-heading p { margin-top: 16px; }
-  .card-table { grid-template-columns: 1fr; gap: 18px; }
-  .paper-card { min-height: 0; padding: 20px; }
-  .paper-card:nth-child(n) { margin-top: 0; transform: none; }
-  .card-word { font-size: 4.5rem; }
-  .project-row { gap: 0.4rem 1rem; }
-  .project-row strong { font-size: 1.35rem; }
-  .closing dl div { flex-wrap: wrap; }
+h1,h3 { font-weight:750;letter-spacing:-.055em;line-height:1.1; }
+h1 { font-size:clamp(30px,5vw,52px); }
+p { font-size:17px;line-height:1.6;max-width:56ch;margin-top:12px; }
+.console { border:2px solid; padding:15px 20px 18px;box-shadow:5px 5px var(--ink);scroll-margin-top:84px; }
+.strip,.controls,footer,.entry:not(b) { font:600 14px/1.4 var(--mono); }
+.strip { gap:16px;text-transform:uppercase;letter-spacing:.09em; }
+.strip i { flex:1;height:10px;background:repeating-linear-gradient(0deg,currentColor 0 1px, transparent 1px 3px); }
+.display { display:grid;grid-template-columns:43% 1fr;align-items:center;gap:4%;padding:24px 3% 26px;min-height:252px; }
+.art { display:grid;place-items:center;animation:scan .24s steps(10); }
+@keyframes scan { from {clip-path:inset(0 0 95%)} to {clip-path:inset(0)} }
+@media(prefers-reduced-motion:reduce){.art{animation:none}}
+h3 { font-size:clamp(28px,3.8vw,42px); }
+.description a { display:inline-block;font:700 15px var(--mono);border-bottom:2px solid;margin-top:20px;padding-bottom:3px; }
+.controls { border-top:1px solid;padding-top:14px;justify-content:space-between; }
+.slots { gap:6px; }
+button { min-height:38px;min-width:42px;border:1px solid transparent; }
+button:hover,button:focus-visible { border-color:currentColor; }
+button[aria-pressed=true],.entry:hover,.entry:focus-visible { background:var(--ink);color:var(--paper); }
+button[aria-pressed=true]::before { content:'✦';margin-right:3px; }
+.step { border:2px solid;box-shadow:2px 2px;width:60px; }
+.step:active { transform:translate(2px,2px);box-shadow:none; }
+.log { margin:56px 0 40px; }
+.log .strip { margin-bottom:20px; }
+.entry { gap:24px;padding:15px 10px;border-bottom:1px dotted; }
+.entry time { font-weight:400; }
+.entry b { font:600 18px/1.3 system-ui;letter-spacing:-.025em;flex:1; }
+footer { border-top:2px solid;gap:20px;flex-wrap:wrap;padding-top:20px; }
+footer a:first-child { margin-right:auto; }
+a:not(.entry):hover { text-decoration:underline;text-underline-offset:4px; }
+@media(max-width:680px){
+  .welcome { padding:22px 0 26px;display:grid;grid-template-columns:72px 1fr;gap:12px; }
+  .welcome div { display:contents; }
+  h1 { font-size:clamp(24px,7vw,32px); }
+  h1 span { display:block; }
+  h3 { overflow-wrap:anywhere; }
+  .welcome p { grid-column:1/-1;margin:0; }
+  p { font-size:16px;line-height:1.45; }
+  .console { padding:12px 10px;box-shadow:3px 3px; }
+  .display { grid-template-columns:1fr;gap:10px;padding:14px 6px 18px; }
+  .art img { width:210px; }
+  .description { min-height:174px; }
+  .description a { margin-top:12px; }
+  .strip,.controls,footer,.entry:not(b) { font-size:12px; }
+  .strip,.entry { gap:10px; }
+  .slots { gap:0;flex:1;justify-content:center; }
+  button,.step { min-width:0;width:32px; }
+  button[aria-pressed=true]::before { display:none; }
+  .entry { padding-inline:0; }
+  .entry b { font-size:16px; }
+  .entry span { display:none; }
 }
 </style>

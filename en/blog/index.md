@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Blog
-description: My English blog articles
+description: Reading notes, technical writing, and essays by Isaac Huo.
 ---
 
 <BlogList />
