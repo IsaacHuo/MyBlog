@@ -1,0 +1,271 @@
+/* Keep the existing article column and floating TOC aligned. The binding lives in the gutters. */
+.is-article-page .VPContent,
+.is-article-page .custom-toc,
+.is-article-page .mobile-toc-container,
+.is-article-page .back-to-top {
+  --paper: var(--xuan, #f4ecd9);
+  --desk: #d3c4aa;
+  --ink: var(--carbon, #292c26);
+  --ink-soft: var(--walnut, #50382b);
+  --ruling: #cabb9e;
+  --accent: var(--pine, #36564b);
+  --binding: #66634c;
+  --stamp: var(--seal, #994633);
+  --vp-c-bg: var(--paper);
+  --vp-c-bg-soft: color-mix(in srgb, var(--paper) 68%, var(--ruling));
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: var(--ink);
+  --vp-c-text-3: var(--ink-soft);
+  --vp-c-divider: var(--ruling);
+  --vp-c-border: var(--ruling);
+  --vp-c-brand-1: var(--accent);
+  color: var(--ink);
+}
+
+.is-project-page .VPContent {
+  --binding: var(--pine, #36564b);
+}
+
+html[lang="zh-CN"] .is-article-page .VPDoc {
+  --font-zh: var(--song, "Songti SC", SimSun, serif);
+}
+
+html[lang="zh-CN"] .is-article-page .VPDoc :is(h1, h2, .reader-heading, .reader-turns span) {
+  font-family: var(--kai, "Kaiti SC", KaiTi, serif) !important;
+  letter-spacing: .04em;
+}
+
+.dark .is-article-page :is(.VPContent, .custom-toc, .mobile-toc-container, .back-to-top) {
+  --paper: #2b2b25;
+  --desk: #1c1c19;
+  --ink: #f4ecd9;
+  --ink-soft: #d2bea1;
+  --ruling: #5f5c4d;
+  --accent: #add2bf;
+  --stamp: #d4876e;
+}
+
+.is-article-page .VPContent {
+  background:
+    repeating-linear-gradient(2deg, transparent 0 7px, #50382b06 8px, transparent 10px 19px),
+    repeating-linear-gradient(178deg, transparent 0 32px, #50382b08 34px, transparent 35px 81px),
+    radial-gradient(ellipse at 30% 0, #fff4d72e, transparent 600px),
+    var(--desk);
+}
+
+.is-article-page .VPDoc {
+  padding: clamp(20px, 4vw, 48px) clamp(26px, 7vw, 62px) 72px;
+}
+
+.is-article-page .VPDoc .content {
+  min-width: 0;
+  width: 100%;
+}
+
+.is-article-page .VPDoc .content-container {
+  --edge: clamp(14px, 3vw, 28px);
+  --spine: clamp(11px, 1.6vw, 18px);
+  isolation: isolate;
+  position: relative;
+  padding-block: 18px 36px;
+  overflow-wrap: anywhere;
+}
+
+.is-article-page .VPDoc .content-container::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--edge));
+  z-index: -1;
+  border: 1px solid var(--ruling);
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent 92%, #50382b0b 97%, #50382b24),
+    repeating-linear-gradient(28deg, transparent 0 4px, #80674305 5px, transparent 6px 13px),
+    radial-gradient(ellipse 75% 300px at 50% 0, #fff9e925, transparent),
+    var(--paper);
+  box-shadow: -2px 2px var(--ruling), -3px 4px var(--paper), -4px 5px var(--binding), 0 9px 22px #362c1e2b;
+}
+
+/* Keep the thread loops visible on long pages as well as short entries. */
+.is-article-page .VPDoc .content-container::after {
+  --stitch: min(25%, 150px);
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--edge) - 5px) 0 auto;
+  width: var(--spine);
+  background:
+    linear-gradient(#ede1c5, #ede1c5) 3px 0 / 1px 100% no-repeat,
+    linear-gradient(transparent 0 14px, #ede1c5 14px 15px, #392e2833 15px 16px, transparent 16px) 3px 0 / 100% var(--stitch) repeat-y,
+    radial-gradient(circle at 3.5px 14.5px, #24251f 2px, transparent 2.5px) 0 0 / 100% var(--stitch) repeat-y,
+    repeating-linear-gradient(45deg, #ffffff08 0 1px, transparent 1px 3px),
+    var(--binding);
+  box-shadow: 1px 1px 1px #352a1e55;
+  pointer-events: none;
+}
+
+.is-article-page .reader-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 3px double var(--ruling);
+  color: var(--ink-soft);
+  font-size: .93rem;
+}
+
+.is-article-page .reader-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.is-article-page .reader-folio {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, 2vw, 16px);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-article-page .reader-seal {
+  writing-mode: vertical-rl;
+  padding: 3px 2px;
+  margin-bottom: 5px;
+  color: var(--stamp);
+  font-family: var(--kai, "Kaiti SC", KaiTi, serif);
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: .06em;
+  border: 2px solid currentColor;
+  border-radius: 3px 2px 4px 2px;
+  transform: rotate(3deg);
+}
+
+.is-article-page .VPDoc :is(.reader-return, .reader-turns a, .vp-doc a) {
+  color: var(--accent) !important;
+  text-underline-offset: .22em;
+}
+
+.is-article-page .VPDoc a:hover {
+  text-decoration: underline;
+}
+
+.is-article-page .VPDoc a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.is-article-page .VPDoc :is(.vp-doc h1, .reader-title) {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  text-align: center;
+  line-height: 1.42;
+  text-wrap: balance;
+  margin: 1.3em 0 1em;
+}
+
+.is-article-page .VPDoc .vp-doc h2 {
+  border-top: 0;
+  text-align: left;
+  line-height: 1.5;
+  font-size: clamp(1.28rem, 3vw, 1.55rem);
+  margin: 2em 0 .7em;
+  padding-top: 0;
+  color: var(--accent);
+}
+
+.is-article-page .VPDoc .vp-doc h3 {
+  font-size: 1.2rem;
+  line-height: 1.55;
+}
+
+html[lang] .is-article-page .VPDoc .vp-doc :is(p, li) {
+  font-size: clamp(1rem, 2.5vw, 1.12rem);
+  line-height: 1.85 !important;
+}
+
+.is-article-page .vp-doc img {
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.is-article-page .vp-doc :is(table, pre, math[display="block"], .katex-display, mjx-container[display]) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.is-article-page .vp-doc :is(th, td) {
+  padding: 8px 12px;
+  border-color: var(--ruling);
+  line-height: 1.65;
+}
+
+.is-article-page .vp-doc :is(div[class*="language-"], .vp-code-group .tabs) {
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.is-article-page .vp-doc pre code {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.is-article-page .reader-turns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+  margin-top: 1.5rem;
+  padding-block: 1rem;
+  border-block: 3px double var(--ruling);
+  line-height: 1.55;
+}
+
+.is-article-page .reader-turns a[rel="next"] {
+  grid-column: 2;
+  text-align: right;
+}
+
+.is-article-page .reader-turns span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: .9rem;
+  margin-bottom: .2rem;
+}
+
+.is-article-page .custom-toc.desktop-toc {
+  width: min(230px, calc(50vw - 422px));
+  border-radius: 2px;
+  box-shadow: 2px 3px var(--ruling), 0 5px 12px #4429151c;
+}
+
+.is-article-page .custom-toc .toc-content li.active > a,
+.is-article-page .custom-toc .toc-content a:hover {
+  color: var(--accent) !important;
+  border-color: var(--accent);
+}
+
+.is-article-page .back-to-top {
+  color: var(--paper);
+}
+
+@media (max-width: 560px) {
+  .is-article-page .reader-turns {
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    font-size: 1rem;
+  }
+
+  .is-article-page .vp-doc :is(th, td) {
+    padding: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-article-page .vp-doc {
+    animation: none;
+  }
+}

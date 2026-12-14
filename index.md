@@ -1,16 +1,12 @@
 ---
-layout: page
+layout: false
+lang: zh-CN
+title: 霍玮放的书房
+description: 来霍玮放的书房喝杯茶，翻阅 MyLeafy 等开发项目、技术手札、个人经历与生活片段。
 ---
 
 <script setup>
-import { onMounted } from 'vue'
-
-onMounted(() => {
-  const url = new URL(window.location.href)
-  url.pathname = '/zh/'
-  url.searchParams.set('v', '2')
-  window.location.replace(url.href)
-})
+import PixelHome from './.vitepress/theme/cabin/PixelHome.vue'
 </script>
 
-<div class="pixel-wrap"><a href="/zh/?v=2">进入霍玮放的主页</a></div>
+<PixelHome />

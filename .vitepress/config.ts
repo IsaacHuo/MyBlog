@@ -1,6 +1,23 @@
+import { existsSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
+  vite: {
+    define: { 'import.meta.env.HAS_CAMPUS': JSON.stringify(existsSync('public/pixel-bfu/index.html')) },
+    plugins: [{
+      name: 'blog-home',
+      configureServer(server) {
+        // Serve standalone pages from public without entering the VitePress router.
+        server.middlewares.use((req, _res, next) => {
+          const path = req.url?.split('?')[0]
+          if (req.url && (path === '/zhibi/' || path === '/pixel-bfu/')) {
+            req.url = req.url.replace(path, path + 'index.html')
+          }
+          next()
+        })
+      }
+    }]
+  },
   lang: 'zh-CN',
   title: '霍玮放',
   description: '霍玮放的项目、文章与片段。',
@@ -12,7 +29,7 @@ export default defineConfig({
       themeConfig: {
         siteTitle: false,
         logo: { src: '/pixels/weifang-icon.png', alt: '首页' },
-        logoLink: '/zh/?v=2',
+        logoLink: '/',
         nav: [
           { text: '项目', link: '/zh/projects/?v=2', activeMatch: '^/zh/projects/' },
           { text: '文章', link: '/zh/blog/?v=2', activeMatch: '^/zh/blog/' },
@@ -36,7 +53,7 @@ export default defineConfig({
       themeConfig: {
         siteTitle: false,
         logo: { src: '/pixels/weifang-icon.png', alt: 'Home' },
-        logoLink: '/en/',
+        logoLink: '/',
         nav: [
           { text: 'Projects', link: '/en/projects/' },
           { text: 'Writing', link: '/en/blog/' },
@@ -47,7 +64,7 @@ export default defineConfig({
   },
   appearance: true,
   cleanUrls: true,
-  srcExclude: ['archive/**', '**/polymarket-predictor.md', 'IDEA.md', 'README.md'],
+  srcExclude: ['archive/**', 'public/pixel-bfu/**', 'pixel-bfu/**', '**/polymarket-predictor.md', 'IDEA.md', 'README.md'],
   head: [
     ['link', { rel: 'icon', href: '/pixels/weifang-icon.png' }],
     ['meta', { name: 'author', content: 'Huo Weifang' }],

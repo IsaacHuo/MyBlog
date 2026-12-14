@@ -1,5 +1,5 @@
 <template>
-  <Layout>
+  <Layout :class="{ 'is-article-page': section, 'is-project-page': project }">
     <template #nav-bar-content-after>
       <a
         class="locale-link"
@@ -11,13 +11,17 @@
       <main class="pixel-wrap missing-page">
         <h1>404</h1>
         <p>{{ zh ? '页面不存在。' : 'Page not found.' }}</p>
-        <a :href="zh ? '/zh/?v=2' : '/en/'">{{ zh ? '返回首页' : 'Back to home' }}</a>
+        <a href="/">{{ zh ? '返回首页' : 'Back to home' }}</a>
       </main>
     </template>
     <template
       v-if="section"
       #doc-before
     >
+      <ReaderNavigation
+        :project="project"
+        :zh="zh"
+      />
       <div class="post-meta">
         <a :href="section.link">← {{ section.name }}</a>
         <span v-if="date">{{ date }}</span>
@@ -32,6 +36,11 @@
         class="post-top"
         href="#VPContent"
       >{{ zh ? '返回顶部' : 'Back to top' }} ↑</a>
+      <ReaderNavigation
+        footer
+        :project="project"
+        :zh="zh"
+      />
       <Comments />
     </template>
   </Layout>
@@ -42,6 +51,7 @@ import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme-without-fonts'
 import { computed } from 'vue'
 import Comments from './components/Comments.vue'
+import ReaderNavigation from './cabin/ReaderNavigation.vue'
 
 const { Layout } = DefaultTheme
 const { page, frontmatter, lang } = useData()
@@ -52,6 +62,7 @@ const alternate = computed(() => {
   return zh.value ? '/en/' + target : '/zh/' + target + '?v=2'
 })
 const viewId = computed(() => page.value.relativePath.replace(/\.md$/, ''))
+const project = computed(() => viewId.value.split('/')[1] === 'projects')
 const section = computed(() => {
   if (viewId.value.endsWith('/index')) return null
   const category = viewId.value.split('/')[1]

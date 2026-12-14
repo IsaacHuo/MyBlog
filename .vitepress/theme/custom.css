@@ -1,3 +1,16 @@
+@import "./edukai-fonts.css";
+@import "@fontsource/lora/latin-400.css";
+
+:root {
+  --xuan: #f4ecd9;
+  --walnut: #50382b;
+  --pine: #36564b;
+  --seal: #994633;
+  --carbon: #292c26;
+  --song: Lora, "Songti SC", STSong, SimSun, serif;
+  --kai: BlogEdukaiSite, "Kaiti SC", KaiTi, STKaiti, var(--song);
+}
+
 @font-face {
   font-family: 'Fusion Pixel';
   src: url('/fonts/pixel/zh.woff2') format('woff2');

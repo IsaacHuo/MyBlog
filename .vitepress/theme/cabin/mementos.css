@@ -1,0 +1,142 @@
+.relic {
+  --paper: var(--xuan, #f4ecd9);
+  --timber: var(--walnut, #50382b);
+  --green: var(--pine, #36564b);
+  --red: var(--seal, #994633);
+  --ink: var(--carbon, #292c26);
+  --fibres: repeating-linear-gradient(86deg, #92755008 0 1px, transparent 1px 5px), repeating-linear-gradient(4deg, #a2815509 0 1px, transparent 1px 4px), radial-gradient(ellipse at 32% 14%, #fff8df73, transparent 72%);
+  --grain: repeating-linear-gradient(3deg, transparent 0 4px, #210c0509 5px 6px, #eac28d0c 6px 7px, transparent 8px 13px), repeating-radial-gradient(ellipse 66% 4% at 20% 75%, transparent 0 18%, #d2a8720d 22%, transparent 29% 42%), linear-gradient(117deg, #432c21, #78523a 31%, #513327 76%, #35241b);
+  --gutter: clamp(20px, 4vw, 42px);
+  position: relative;
+  color: var(--ink);
+  background: var(--fibres), var(--paper);
+  border: 1px solid #5b4530;
+  box-shadow: inset 0 0 26px #88603432, 0 10px 24px #19130d40;
+  padding: var(--gutter);
+  font: clamp(16px, 2vw, 18px)/1.8 var(--song, serif);
+  overflow-wrap: anywhere;
+  text-align: left;
+  animation: lift .24s ease-out;
+}
+.relic :is(h2,h3,p,figure) { margin: 0; padding: 0; border: 0; }
+.relic h2,.relic h3,.relic .key,.relic .rail span,.relic .letter textarea { font-family: var(--kai, serif) !important; }
+.relic h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin: 0 35px 20px 0; font-size: clamp(24px, 3.2vw, 32px); line-height: 1.4; letter-spacing: .14em; color: inherit; font-weight: 500; }
+.relic h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg,currentColor,transparent); opacity: .35; }
+.relic h2 span,.relic small { font-size: 14px; letter-spacing: .065em; color: var(--red); }
+.relic small { display: block; font-variant-numeric: tabular-nums; }
+.relic h3 { font-weight: 600; font-size: 1.3em; line-height: 1.4; margin: 4px 0 12px; color: var(--ink); }
+.relic p { margin-bottom: 10px; text-wrap: pretty; }
+.relic a,.letter button { color: var(--green); text-decoration: underline; text-decoration-color: #36564b73; text-underline-offset: 5px; }
+.relic button { cursor: pointer; font: inherit; touch-action: manipulation; }
+.relic :is(a,button,textarea):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; box-shadow: 0 0 0 5px var(--paper); }
+.relic a:hover,.letter button:hover { color: var(--red); }
+.paper { background: var(--fibres), var(--paper); box-shadow: inset 0 0 24px #96643613,0 1px 0 #b8a383,0 4px 9px #24170b4d; color: var(--ink); padding: clamp(17px,3vw,30px); }
+.row { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 21px; }
+.relic .key { display: inline-block; line-height: 1.6; border: 1px solid #36564b9c; padding: 7px 17px; color: var(--green); background: var(--fibres),var(--paper); text-decoration: none; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px #36564b27; }
+.relic .key:hover { background: var(--green); color: var(--paper); }
+
+/* 绫边、左右轴头与画心。 */
+.photos {
+  margin: 13px 10px;
+  padding-inline: calc(var(--gutter) + 10px);
+  border-block: 12px solid transparent;
+  background: var(--fibres) padding-box, linear-gradient(90deg,#c7b695,var(--paper) 7%,#f6edd8 80%,#d0bea0) padding-box, repeating-linear-gradient(45deg,#617265 0 2px,#67796a 2px 3px) border-box;
+  box-shadow: inset 0 1px #ddc184,inset 0 -1px #ddc184,0 5px 16px #21170659;
+  animation: unfurl .3s ease-out;
+}
+.photos::before,.photos::after { content: ""; position: absolute; inset-block: -24px; width: clamp(16px,2.4vw,25px); border-radius: 3px; border: 1px solid #2e221c; background: linear-gradient(0deg,#22181063 0 6px,#b69060 6px 8px,#33221a 8px 10px,transparent 10px calc(100% - 10px),#33221a calc(100% - 10px) calc(100% - 8px),#b69060 calc(100% - 8px) calc(100% - 6px),#22181063 calc(100% - 6px)), linear-gradient(90deg,#31251c,#79523a 20%,#b58d60 36%,#795239 50%,#392418 88%,#613f2c); box-shadow: 3px 4px 8px #2c20155e; }
+.photos::before { left: -10px; }
+.photos::after { right: -10px; }
+.rail { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0 2%; margin-bottom: 27px; }
+.rail > svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .82; pointer-events: none; mask-image: linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
+.rail button { position: relative; display: flex; gap: 12px; flex-direction: column; align-items: center; color: var(--ink); padding: 9px 0 2px; }
+.rail button span { writing-mode: vertical-rl; padding: 10px 4px 6px; letter-spacing: .18em; line-height: 1.4; font-size: 1.12em; border: 1px solid #80725095; background: #f7eeddea; box-shadow: 1px 2px 3px #34261422; transition: transform .18s; }
+.rail button:hover span { transform: translateY(-4px); }
+.rail button[aria-pressed=true] span { background: var(--red); color: var(--paper); box-shadow: inset 0 0 0 2px #994633,inset 0 0 0 3px #f4ecd9a3; }
+.rail small { color: var(--ink); font-size: 14px; letter-spacing: .02em; text-shadow: 0 0 3px var(--paper); }
+.rail button[aria-pressed=true] small { color: var(--red); font-weight: bold; }
+.inscription { display: grid; grid-template-columns: 31% minmax(0,1fr); align-items: center; gap: 6%; animation: trace .26s ease-out; }
+.inscription figure { position: relative; }
+.inscription :is(img,svg) { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.inscription img,.pins img { filter: saturate(.76) sepia(.12); box-shadow: 0 0 0 5px #f8f2de, 0 0 0 6px #b6a780, 2px 6px 8px #54321840; }
+.inscription img.inset { position: absolute; bottom: -7%; right: -5%; width: 42%; transform: rotate(5deg); }
+.photos .row { border-top: 1px solid #89693347; padding-top: 18px; }
+
+/* 木案上的纸镇与三张不同纸色的便笺。 */
+.board,.life,.chest { background: var(--grain); color: var(--paper); box-shadow: inset 0 0 0 4px #3a241c,inset 0 0 0 5px #a07856,inset 0 0 0 11px #583a29,inset 0 0 0 12px #362219,inset 0 17px 17px #1a100b63,0 8px 21px #20160a4d; }
+.pins { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
+.pins .paper { position: relative; padding-top: 30px; background: var(--fibres), #ecdbb8; transform: rotate(-1deg); }
+.pins .paper:nth-child(2) { grid-area: 1 / 2 / 3 / 3; background: var(--fibres),var(--paper); transform: rotate(1deg); }
+.pins .paper:last-child { background: var(--fibres),#dce1ce; transform: rotate(.5deg); }
+.pins .paper::before { content: ""; position: absolute; left: 30%; top: -5px; width: 40%; height: 12px; background: linear-gradient(#ac9163,#755538 25%,#61452d 90%,#382919); box-shadow: 1px 3px 4px #352a1c66; border-radius: 2px; }
+.pins .paper:nth-child(2)::before { background: linear-gradient(#b1b8a3,#69816e 35%,#30473e); }
+.pins a { display: flow-root; padding-block: 10px; text-decoration: none; }
+.pins img { float: right; width: min(30%, 80px); aspect-ratio: 4/3; object-fit: cover; margin: 5px; }
+.pins a + a { border-top: 1px solid #92653740; }
+
+/* 茶器立于同一层板上，匣中物各占一格。 */
+.shelf,.tray { display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; padding: 5px 8px 0; margin-bottom: 30px; background: linear-gradient(90deg,#21171088,transparent 7%,transparent 93%,#21171088),linear-gradient(#2c1f17,#513423 75%,#876347 76%,#573725); box-shadow: inset 0 7px 12px #160e0a88,0 1px #b08a5d,0 8px #694934,0 10px #301f17,0 15px 9px #281911aa; }
+.shelf button,.tray button { color: #ead9b9; position: relative; padding: 3px 4px 11px; }
+.shelf svg,.tray svg { display: block; width: min(94%, 158px); margin: auto; transition: transform .24s; }
+.shelf button:hover svg,.tray button:hover svg { transform: translateY(-4px); }
+.shelf button span,.tray button span { display: inline-block; line-height: 1.65; min-width: 3.8em; padding: 0 .45em; font-size: .9em; letter-spacing: .08em; }
+.shelf [aria-pressed=true] span,.tray [aria-pressed=true] span { color: var(--timber); background: var(--paper); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px #8e633c55; }
+.spread,.journey { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); align-items: center; gap: 5%; }
+.spread,.story { animation: trace .25s ease-out; }
+.spread :is(svg,img) { width: 100%; max-height: 190px; object-fit: contain; }
+.spread img { mix-blend-mode: multiply; opacity: .8; filter: saturate(.5); }
+.life .row { font-variant-numeric: tabular-nums; }
+.life .key { background: transparent; color: var(--paper); border-color: #e6d3ac75; box-shadow: none; }
+.tray { gap: 9px; padding: 9px; background: var(--grain); border: 1px solid #392317; box-shadow: inset 0 1px #c0936d, 0 2px #412817, 0 6px #693f27, 0 10px #302016, 0 15px 8px #2b190e96; }
+.tray button { background: radial-gradient(ellipse at 42% 100%, #556155 0%, #3b473b 69%, #293731 100%); box-shadow: inset 0 6px 12px #1a100ebd,0 1px #a88460; }
+.tray button[aria-pressed=true] { box-shadow: inset 0 3px 7px #221716a3,0 0 0 1px #bda07e; }
+.story { width: 94%; margin: auto; box-shadow: 0 3px #c8bda2,0 4px #695440,0 6px #e6d7bf,0 9px 9px #23170f59; }
+
+/* 舆图折痕、远山与渡口。 */
+.globe { background: var(--fibres), linear-gradient(90deg,#e1dac2, #f8efda 35%,#e0d9bf 49.8%, #fff8df 50%, #ecdfc8 100%); border: 7px solid #45594d; outline: 1px solid #af9a72; outline-offset: -5px; }
+.journey { grid-template-columns: 1fr 1fr; gap: 7%; }
+.journey .paper { background: none; box-shadow: none; padding: 10px 0; }
+.landscape { background: var(--fibres), #e9e3ce; box-shadow: inset 0 0 24px #a08a5a36; border: 1px solid #8b815b8a; outline: 1px solid #8b815b80; outline-offset: 5px; padding-block: 20px; }
+.landscape svg { display: block; width: 100%; animation: trace .42s ease-out; }
+.journey hr { border: 0; border-top: 1px solid #ae92675e; margin: 20px 0; }
+
+/* 信笺置于素色细麻封套中，墨竹收在笺角。 */
+.mail { background: repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 3px),repeating-linear-gradient(0deg,#281f1614 0 1px,transparent 1px 3px),#485f51; color: var(--paper); outline: 1px solid #dcc49d91; outline-offset: -8px; }
+.letter { position: relative; border-inline: 1px solid #b19166; box-shadow: 0 2px #cabda5,0 4px #f4ecd9,0 6px #bcac92,1px 8px 5px #1c271c4f; animation: trace .3s ease-out; }
+.letter svg { position: absolute; top: 0; right: 0; width: min(30%, 240px); opacity: .43; pointer-events: none; }
+.letter button { margin-left: 1em; font-size: .9em; }
+.letter textarea { display: block; width: 100%; padding: 0 10px; margin: 20px 0; resize: vertical; font-size: 19px; line-height: 38px; border: 1px solid #9946336b; border-inline: 3px double #99463366; color: var(--ink); background: repeating-linear-gradient(transparent 0 37px,#99463342 37px 38px); }
+.letter textarea::placeholder { color: #79664f; }
+.letter .row { justify-content: flex-end; margin-top: 8px; }
+
+@keyframes lift { from { opacity: .45; transform: translateY(9px); } }
+@keyframes unfurl { from { opacity: .55; clip-path: inset(0 16%); } to { clip-path: inset(-32px); } }
+@keyframes trace { from { opacity: .15; transform: translateX(7px); } }
+@media (max-width: 660px) {
+  .relic h2 { font-size: 23px; margin-bottom: 14px; letter-spacing: .08em; }
+  .photos { padding: 17px 18px; }
+  .rail { margin-bottom: 15px; padding-inline: 0; }
+  .rail small { font-size: 12px; letter-spacing: 0; }
+  .inscription { display: flow-root; }
+  .inscription figure { float: right; width: 33%; margin: 6px 5px 12px 15px; }
+  .inscription p { clear: both; }
+  .inscription img.inset { width: 46%; box-shadow: 0 0 0 2px var(--paper),1px 1px 3px #583a273f; }
+  .pins,.spread,.journey { display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
+  .pins .paper { padding-top: 17px; }
+  .spread :is(svg,img) { max-height: 115px; }
+  .shelf,.tray { padding: 4px; gap: 4px; margin-bottom: 24px; }
+  .shelf button,.tray button { padding: 1px 0 6px; }
+  .shelf button span,.tray button span { font-size: 14px; letter-spacing: 0; padding: 0 3px; }
+  .story { width: 100%; }
+  .globe { background: var(--fibres),var(--paper); }
+  .landscape { padding-block: 6px; }
+  .landscape svg { max-height: 150px; }
+  .letter button { display: block; margin: 4px 0; }
+  .letter .row { justify-content: flex-start; margin-top: 13px; }
+  .letter svg { opacity: .22; }
+  .row { gap: 10px; }
+  .relic .key { font-size: 15px; padding: 8px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .relic,.relic * { animation: none !important; transition: none !important; }
+}

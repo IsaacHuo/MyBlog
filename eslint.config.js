@@ -10,6 +10,7 @@ export default [
       'node_modules/**',
       '.vitepress/cache/**',
       '.vitepress/dist/**',
+      'public/zhibi/book/vendor/**',
       'dist/**'
     ]
   },
