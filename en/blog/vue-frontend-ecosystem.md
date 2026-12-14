@@ -1,6 +1,6 @@
 ---
 title: "Vue.js and the JavaScript Frontend Ecosystem"
-date: 2026-12-14
+date: 2026-06-19
 category: Tech
 tags:
   - Frontend

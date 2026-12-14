@@ -1,6 +1,6 @@
 ---
 title: From a Vague Idea to Software That Runs
-date: 2026-12-13
+date: 2026-05-07
 category: Tech
 tags:
   - Software Engineering

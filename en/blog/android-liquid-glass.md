@@ -1,6 +1,6 @@
 ---
 title: "Liquid Glass on Android: From Visual Principles to Low-Level Rendering"
-date: 2026-12-13
+date: 2026-12-02
 category: Tech
 tags:
   - Android

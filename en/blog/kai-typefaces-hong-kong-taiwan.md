@@ -1,6 +1,6 @@
 ---
 title: "From Paper to Screen: Computer Kai Typefaces of Hong Kong and Taiwan"
-date: 2026-12-13
+date: 2026-08-30
 category: Tech
 tags:
   - Typography

@@ -1,6 +1,6 @@
 ---
 title: Vue.js 与 JavaScript 前端生态：从浏览器运行原理到现代 Web 开发
-date: 2026-12-14
+date: 2026-06-19
 category: 技术
 tags:
   - 前端

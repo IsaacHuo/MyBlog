@@ -1,6 +1,6 @@
 ---
 title: "What a Backend System Is Actually Made Of"
-date: 2026-12-14
+date: 2026-02-11
 category: Tech
 tags:
   - Backend

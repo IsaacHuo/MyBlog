@@ -1,6 +1,6 @@
 ---
 title: "Backend Frameworks Compared: From First Principles to a Modern Ecosystem"
-date: 2026-12-14
+date: 2026-10-14
 category: Tech
 tags:
   - Backend
